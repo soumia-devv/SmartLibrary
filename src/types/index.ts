@@ -1,15 +1,10 @@
-export type Livre = {
+
+export interface Livre {
   id: string;
   titre: string;
   auteur: string;
   categorie: string;
   totalExemplaires: number;
-};
-
-export type Emprunt = {
-  id: string;
-  livreId: string;
-  emprunteur: string;
-  dateEmprunt: string;
-  dateRetour?: string;
-};
+  exemplairesDisponibles: number;
+  description: string;
+}
