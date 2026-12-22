@@ -1,9 +1,8 @@
+
 import type { Livre } from '../types';
 
-// Adresse du serveur
-export const API_BASE_URL = 'http://localhost:5000';
+export const API_BASE_URL = 'http://192.168.100.53:5000';
 
-// Fonction générale pour communiquer avec le serveur
 export async function apiRequest(
   endpoint: string,
   options: RequestInit = {}
@@ -23,35 +22,49 @@ export async function apiRequest(
   return response.json();
 }
 
-// Récupérer tous les livres
-export async function getBooks(): Promise<Livre[]> {
-  return apiRequest('/api/books');
+// Convertir les données MongoDB vers le type Livre
+function convertirLivre(book: any): Livre {
+  return {
+    id: book._id,
+    titre: book.titre,
+    auteur: book.auteur,
+    categorie: book.categorie,
+    totalExemplaires: book.totalExemplaires,
+    exemplairesDisponibles: book.exemplairesDisponibles,
+    description: book.description,
+  };
 }
 
-// Ajouter un livre
+export async function getBooks(): Promise<Livre[]> {
+  const data = await apiRequest('/api/books');
+  return data.map(convertirLivre);
+}
+
 export async function addBook(
   book: Omit<Livre, 'id'>
 ): Promise<Livre> {
-  return apiRequest('/api/books', {
+  const data = await apiRequest('/api/books', {
     method: 'POST',
     body: JSON.stringify(book),
   });
+
+  return convertirLivre(data);
 }
 
-// Modifier un livre
 export async function updateBook(
   id: string,
   book: Partial<Omit<Livre, 'id'>>
 ): Promise<Livre> {
-  return apiRequest(`/api/books/${id}`, {
+  const data = await apiRequest(`/api/books/${id}`, {
     method: 'PUT',
     body: JSON.stringify(book),
   });
+
+  return convertirLivre(data);
 }
 
-// Supprimer un livre
 export async function deleteBook(id: string): Promise<void> {
-  return apiRequest(`/api/books/${id}`, {
+  await apiRequest(`/api/books/${id}`, {
     method: 'DELETE',
   });
-}                                                                                                                                                                                                                                                                                                                                                                                                  
+}

@@ -2,24 +2,26 @@
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        headerShown: useClientOnlyValue(false, true),
+        headerStyle: {
+          backgroundColor: '#234E70',
+        },
+        headerTintColor: '#FFFFFF',
+        tabBarActiveTintColor: '#234E70',
+        tabBarInactiveTintColor: '#888888',
+        tabBarStyle: {
+          backgroundColor: '#FFFFFF',
+        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Accueil',
+          headerTitle: 'SmartLibrary',
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
@@ -35,9 +37,18 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
+        name="gestion"
+        options={{
+          title: 'Gestion des livres',
+          tabBarLabel: 'Gestion',
+        }}
+      />
+
+      <Tabs.Screen
         name="catalogue"
         options={{
           title: 'Catalogue',
+          tabBarLabel: 'Catalogue',
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
@@ -56,6 +67,7 @@ export default function TabLayout() {
         name="emprunts"
         options={{
           title: 'Emprunts',
+          tabBarLabel: 'Emprunts',
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
@@ -67,13 +79,6 @@ export default function TabLayout() {
               size={24}
             />
           ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="two"
-        options={{
-          href: null,
         }}
       />
     </Tabs>

@@ -11,11 +11,10 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { LibraryProvider } from '../src/context/LibraryContext';
+import { BooksProvider } from '../src/context/BooksContext';
 import { useColorScheme } from '@/components/useColorScheme';
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -29,39 +28,39 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
+    if (loaded || error) {
       SplashScreen.hideAsync();
     }
-  }, [loaded]);
+  }, [loaded, error]);
 
-  if (!loaded) {
-    return null;
-  }
+  if (!loaded && !error) return null;
 
-  return <RootLayoutNav />;
+  return (
+    <BooksProvider>
+      <LibraryProvider>
+        <RootLayoutNav />
+      </LibraryProvider>
+    </BooksProvider>
+  );
 }
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <LibraryProvider>
-        <Stack>
-          <Stack.Screen
-            name="(tabs)"
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="modal"
-            options={{ presentation: 'modal' }}
-          />
-        </Stack>
-      </LibraryProvider>
+    <ThemeProvider
+      value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+    >
+      <Stack>
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="modal"
+          options={{ presentation: 'modal' }}
+        />
+      </Stack>
     </ThemeProvider>
   );
 }
