@@ -7,82 +7,58 @@ import {
   useState,
 } from 'react';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  addBook as apiAddBook,
+  deleteBook as apiDeleteBook,
+  updateBook as apiUpdateBook,
+  getBooks,
+} from '../services/api';
 
-import { books as livresInitiaux } from '../data/books';
 import { Livre } from '../types';
 
 type BooksContextType = {
   books: Livre[];
-  addBook: (livre: Livre) => void;
-  updateBook: (id: string, livreModifie: Livre) => void;
-  deleteBook: (id: string) => void;
+  addBook: (livre: Livre) => Promise<void>;
+  updateBook: (id: string, livre: Livre) => Promise<void>;
+  deleteBook: (id: string) => Promise<void>;
 };
 
 const BooksContext = createContext<BooksContextType | undefined>(undefined);
 
-const STORAGE_KEY = '@smartlibrary_books';
-
 export function BooksProvider({ children }: { children: ReactNode }) {
-  const [books, setBooks] = useState<Livre[]>(livresInitiaux);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [books, setBooks] = useState<Livre[]>([]);
 
   useEffect(() => {
-    const chargerLivres = async () => {
-      try {
-        const donnees = await AsyncStorage.getItem(STORAGE_KEY);
-
-        if (donnees !== null) {
-          setBooks(JSON.parse(donnees));
-        }
-      } catch (error) {
-        console.log('Erreur de chargement:', error);
-      } finally {
-        setIsLoaded(true);
-      }
-    };
-
-    chargerLivres();
+    getBooks()
+      .then(setBooks)
+      .catch(error => console.log('Erreur chargement:', error));
   }, []);
 
-  useEffect(() => {
-    if (!isLoaded) return;
-
-    const sauvegarderLivres = async () => {
-      try {
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-      } catch (error) {
-        console.log('Erreur de sauvegarde:', error);
-      }
+  const addBook = async (livre: Livre) => {
+    const data = await apiAddBook(livre);
+    const nouveauLivre: Livre = {
+      ...livre,
+      id: data._id,
     };
-
-    sauvegarderLivres();
-  }, [books, isLoaded]);
-
-  const addBook = (livre: Livre) => {
-    setBooks((anciensLivres) => [...anciensLivres, livre]);
+    setBooks(old => [...old, nouveauLivre]);
   };
 
-  const updateBook = (id: string, livreModifie: Livre) => {
-    setBooks((anciensLivres) =>
-      anciensLivres.map((livre) =>
-        String(livre.id) === String(id) ? livreModifie : livre
-      )
-    );
+  const updateBook = async (id: string, livre: Livre) => {
+    const data = await apiUpdateBook(id, livre);
+    const livreModifie: Livre = {
+      ...livre,
+      id: data._id,
+    };
+    setBooks(old => old.map(b => b.id === id ? livreModifie : b));
   };
 
-  const deleteBook = (id: string) => {
-    setBooks((anciensLivres) =>
-      anciensLivres.filter((livre) => String(livre.id) !== String(id))
-    );
+  const deleteBook = async (id: string) => {
+    await apiDeleteBook(id);
+    setBooks(old => old.filter(b => b.id !== id));
   };
-
-  if (!isLoaded) return null;
 
   return (
-    <BooksContext.Provider
-      value={{ books, addBook, updateBook, deleteBook }}
-    >
+    <BooksContext.Provider value={{ books, addBook, updateBook, deleteBook }}>
       {children}
     </BooksContext.Provider>
   );
@@ -90,10 +66,6 @@ export function BooksProvider({ children }: { children: ReactNode }) {
 
 export function useBooks() {
   const context = useContext(BooksContext);
-
-  if (!context) {
-    throw new Error('useBooks doit être utilisé dans BooksProvider');
-  }
-
+  if (!context) throw new Error('useBooks doit être utilisé dans BooksProvider');
   return context;
 }
