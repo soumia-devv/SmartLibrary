@@ -4,6 +4,7 @@ export type Livre = {
   auteur: string;
   categorie: string;
   totalExemplaires: number;
+  exemplairesDisponibles: number;
 };
 
 export type Emprunt = {
